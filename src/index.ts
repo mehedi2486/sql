@@ -1,13 +1,12 @@
-import pg = require("pg");
+﻿import "dotenv/config";
+import { Pool } from 'pg';
 
-//const pgClient = new pg.Client("postgresql://neondb_owner:npg_tgXCU43psFHA@ep-cool-credit-bbotjk4l-pooler.c-15.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require");
+const connectionString = process.env.DATABASE_URL;
 
-const pgClient = new pg.Client("postgresql://neondb_owner:npg_tgXCU43psFHA@ep-cool-credit-bbotjk4l-pooler.c-15.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require")
+if(!connectionString){
+    throw new Error ("Database connection is meesing")
+}
 
-async function main(){
-    await pgClient.connect();
-    const response = await pgClient.query("SELECT * FROM users")
-    console.log(response.rows)
-} 
-
-main();
+export const pool = new Pool({
+    connectionString,
+})
