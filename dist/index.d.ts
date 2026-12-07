@@ -1,4 +1,2 @@
-import "dotenv/config";
-import { Pool } from "pg";
-export declare const pool: Pool;
+export {};
 //# sourceMappingURL=index.d.ts.map
