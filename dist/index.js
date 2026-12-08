@@ -36,6 +36,7 @@ app.post("/users", async (req, res) => {
     //send the newly created user
     res.status(201).json(result.rows[0]);
 });
+//update the entire row
 app.put("/users/:id", async (req, res) => {
     const userId = Number(req.params.id);
     const { username, email } = req.body;
@@ -51,6 +52,44 @@ app.put("/users/:id", async (req, res) => {
         });
     }
     res.json(result.rows[0]);
+});
+//update only a specific column data
+app.patch("/users/:id", async (req, res) => {
+    const userId = req.params.id;
+    const { username, email } = req.body;
+    if (username === undefined && email === undefined) {
+        return res.status(400).json({
+            message: "Provide at least one field to update"
+        });
+    }
+    const result = await pool.query(`UPDATE users
+        SET username = COALESCE($1, username),
+            email = COALESCE($2, email)
+        WHERE id = $3 
+        RETURNING id, username, email       
+        `, [username ?? null, email ?? null, userId]);
+    if (result.rows.length === 0) {
+        return res.status(404).json({
+            message: "User not found"
+        });
+    }
+    res.json(result.rows[0]);
+});
+app.delete("/users/:id", async (req, res) => {
+    const userId = Number(req.params.id);
+    const result = await pool.query(`DELETE FROM users
+        WHERE id = $1
+        RETURNING id,username,email
+        `, [userId]);
+    if (result.rows.length === 0) {
+        return res.status(404).json({
+            message: "User not found"
+        });
+    }
+    res.json({
+        message: "User delete successful",
+        user: result.rows[0]
+    });
 });
 app.listen(3000, () => {
     console.log("Server running on port 3000");
